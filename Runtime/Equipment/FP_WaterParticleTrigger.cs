@@ -30,7 +30,8 @@ namespace FuzzPhyte.Tools
             trigger.enabled = true;
             trigger.enter = ParticleSystemOverlapAction.Callback;
             trigger.inside = ParticleSystemOverlapAction.Ignore;
-            trigger.exit = ParticleSystemOverlapAction.Ignore;
+            // Native exit removal keeps the entry callback and avoids writing trigger buffers back.
+            trigger.exit = ParticleSystemOverlapAction.Kill;
             trigger.outside = ParticleSystemOverlapAction.Ignore;
             trigger.colliderQueryMode = ParticleSystemColliderQueryMode.All;
             for (int i = 0; i < trigger.colliderCount; i++) trigger.SetCollider(i, null);
@@ -46,20 +47,15 @@ namespace FuzzPhyte.Tools
             int count = _particles.GetTriggerParticles(ParticleSystemTriggerEventType.Enter, _entered, out var colliderData);
             for (int i = 0; i < count; i++)
             {
-                var particle = _entered[i];
-                if (particle.remainingLifetime <= 0f) continue;
                 for (int j = 0; j < colliderData.GetColliderCount(i); j++)
                 {
                     var collider = colliderData.GetCollider(i, j);
                     var region = collider != null ? collider.GetComponent<FP_WaterFillRegion>() : null;
                     if (region == null || !region.TryReceiveWater(millilitersPerParticle, inputType)) continue;
-                    particle.remainingLifetime = 0f;
-                    _entered[i] = particle;
                     CapturedParticleCount++;
                     break;
                 }
             }
-            _particles.SetTriggerParticles(ParticleSystemTriggerEventType.Enter, _entered);
         }
     }
 }

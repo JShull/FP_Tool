@@ -1,5 +1,9 @@
 # FuzzPhyte Unity Tools
 
+## Particle capture
+
+Water and bean receivers count one accepted inlet per particle entry, even where inlet colliders overlap. The trigger reads contacts on entry and lets Unity remove particles on exit. Missed particles expire normally. An inactive receiver adds nothing. A stream crossing a configured region ends there even if the receiver rejects its contents. Keep the regular particle lifetime short enough for the intended pour.
+
 ## Tool
 
 FP_Tool is designed and built to be a simple set of base classes designed around interactive 'tool' use for 2D and 3D experiences. In a lot of Unity projects you find that you need some sort of 'weapon' and/or 'tool' that has the same sort of set of states: you have the tool (in hand), you are using the tool, you have stopped using the tool, and/or you have dropped the tool.
@@ -424,7 +428,7 @@ Add `FP_JarFillVisual`, assign the jar and a separate content-mesh Transform, an
 author that mesh at its **full** scale/position before enabling the binder. It
 captures that full baseline once. **Scale Direction** controls local-axis shrink
 weights: `(0,1,0)` (default) shrinks Y, `(1,0,0)` shrinks X, `(0,0,1)` shrinks Z,
-and `(1,1,1)` shrinks all axes. Each magnitude is clamped to 0–1: zero preserves
+and `(1,1,1)` shrinks all axes. Each magnitude is clamped to 0ï¿½1: zero preserves
 that axis, one collapses it at empty, and fractional values squeeze it less.
 This vector uses the mesh's local axes; it is not normalized.
 **Anchor Edge** (previously Anchor Bottom) uses the MeshFilter bounds to keep the

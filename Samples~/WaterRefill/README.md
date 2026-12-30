@@ -19,14 +19,14 @@ You can also create the hierarchy from
 2. Add `FP_WaterParticleTrigger` to the **same GameObject as your ParticleSystem**.
    Add the water inlet region to Fill Regions. Milliliters Per Particle defaults
    to 5 ml. Enabling the component configures Trigger Enter=Callback,
-   Inside/Exit/Outside=Ignore, and collider query mode=All. Use its Refresh Trigger
+   Exit=Kill, Inside/Outside=Ignore, and collider query mode=All. Use its Refresh Trigger
    Regions context action if you change the array during Play Mode.
 3. Aim the emitter's local Z direction into the inlet. Use World simulation space
    so existing droplets stay in the world when the source moves. Control the stream
    with the source's existing particle Play/Stop or emission controls. No Rigidbody
    or OnTriggerEnter refill script is needed for this particle-trigger path.
 
-A captured droplet adds its configured milliliters once, then is killed. Only one
+A captured droplet adds its configured milliliters once, then expires on exit or at its normal lifetime. Only one
 receiver accepts it even if regions overlap. A full tank consumes the droplet and
 ignores excess volume. Disabled/unassigned receivers do not add water. The coffee
 maker clamps water to Water Capacity Ml and fires its existing OnSuppliesChanged.

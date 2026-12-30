@@ -72,11 +72,27 @@ namespace FuzzPhyte.Tools.Tests
             Set(extra, "coffeeMaker", maker);
             Set(relay, "fillRegions", new[] { region, extra });
             relay.RefreshTriggerRegions();
+            Assert.That(particles.trigger.enter, Is.EqualTo(ParticleSystemOverlapAction.Callback));
+            Assert.That(particles.trigger.inside, Is.EqualTo(ParticleSystemOverlapAction.Ignore));
+            Assert.That(particles.trigger.exit, Is.EqualTo(ParticleSystemOverlapAction.Kill));
             float deadline = Time.realtimeSinceStartup + 4f;
             while (relay.CapturedParticleCount < 3 && Time.realtimeSinceStartup < deadline) yield return null;
             Assert.That(relay.CapturedParticleCount, Is.GreaterThanOrEqualTo(3));
             particles.Stop(false, ParticleSystemStopBehavior.StopEmitting);
-            yield return new WaitForSeconds(1.4f);
+            var buffer = new ParticleSystem.Particle[particles.main.maxParticles];
+            float settle = Time.time + 1.4f;
+            while (Time.time < settle)
+            {
+                int count = particles.GetParticles(buffer);
+                for (int i = 0; i < count; i++)
+                {
+                    var p = buffer[i];
+                    Assert.That(p.remainingLifetime, Is.LessThanOrEqualTo(p.startLifetime + .001f));
+                    Assert.That(p.position.sqrMagnitude, Is.LessThan(10000f));
+                    Assert.That(p.velocity.sqrMagnitude, Is.LessThan(10000f));
+                }
+                yield return null;
+            }
             Assert.That(maker.WaterMl, Is.EqualTo(247.5f + relay.CapturedParticleCount * 5f).Within(0.0001f));
             Assert.That(enough, Is.EqualTo(1));
             Assert.That(full, Is.Zero);

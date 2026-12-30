@@ -42,8 +42,8 @@ to the container. You can also create the hierarchy from
 
 The prototype emits 30 particles/second, so a fully caught stream adds about
 6 g/second. Only particles actually entering a receiver count. Trigger Enter is
-Callback, collider query mode is All, and Inside/Exit/Outside are Ignore. A caught
-particle is killed after one receiver handles it, including when the hopper is
+Callback, collider query mode is All, Exit is Kill, and Inside/Outside are Ignore. A caught
+particle expires on exit or at its normal lifetime, including when the hopper is
 full. It cannot add beans repeatedly while inside or fill two overlapping regions.
 Disabled/unassigned receivers do not accept beans. The coffee maker clamps supply
 to its configured capacity and broadcasts its existing OnSuppliesChanged event.

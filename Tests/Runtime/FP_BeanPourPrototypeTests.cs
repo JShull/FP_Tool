@@ -73,6 +73,9 @@ namespace FuzzPhyte.Tools.Tests
             Set(extra, "coffeeMaker", maker);
             Set(relay, "fillRegions", new[] { region, extra });
             relay.RefreshTriggerRegions();
+            Assert.That(particles.trigger.enter, Is.EqualTo(ParticleSystemOverlapAction.Callback));
+            Assert.That(particles.trigger.inside, Is.EqualTo(ParticleSystemOverlapAction.Ignore));
+            Assert.That(particles.trigger.exit, Is.EqualTo(ParticleSystemOverlapAction.Kill));
             yield return null;
             Assert.That(pour.IsPouring, Is.False);
             Assert.That(maker.BeansGrams, Is.Zero);
@@ -85,7 +88,20 @@ namespace FuzzPhyte.Tools.Tests
             pour.transform.localRotation = Quaternion.identity;
             pour.RefreshPouring();
             Assert.That(particles.emission.enabled, Is.False);
-            yield return new WaitForSeconds(1.4f);
+            var buffer = new ParticleSystem.Particle[particles.main.maxParticles];
+            float settle = Time.time + 1.4f;
+            while (Time.time < settle)
+            {
+                int count = particles.GetParticles(buffer);
+                for (int i = 0; i < count; i++)
+                {
+                    var p = buffer[i];
+                    Assert.That(p.remainingLifetime, Is.LessThanOrEqualTo(p.startLifetime + .001f));
+                    Assert.That(p.position.sqrMagnitude, Is.LessThan(10000f));
+                    Assert.That(p.velocity.sqrMagnitude, Is.LessThan(10000f));
+                }
+                yield return null;
+            }
             Assert.That(maker.BeansGrams, Is.EqualTo(14.5f + relay.CapturedParticleCount * 0.2f).Within(0.0001f));
             Assert.That(enough, Is.EqualTo(1), "Particle refills report recipe readiness once.");
             Assert.That(full, Is.Zero);
